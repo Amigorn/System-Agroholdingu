@@ -10,6 +10,17 @@ class StatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return in_array($user->role ?? null, ['admin', 'manager','warehouseman'], true);
+    }
+
     protected function getColumns(): int | array
     {
         return 3;

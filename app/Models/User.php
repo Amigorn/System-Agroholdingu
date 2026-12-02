@@ -45,4 +45,9 @@ class User extends Authenticatable implements HasName
     {
         return $this->hasMany(TaskMachine::class);
     }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
 }

@@ -3,17 +3,41 @@
 namespace App\Filament\Resources\Tasks\Pages;
 
 use App\Filament\Resources\Tasks\TaskResource;
-use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Schema;
 
 class EditTask extends EditRecord
 {
     protected static string $resource = TaskResource::class;
 
-    protected function getHeaderActions(): array
+    public function form(Schema $schema): Schema
     {
-        return [
-            DeleteAction::make(),
-        ];
+        return parent::form($schema)
+            ->disabled(fn (): bool => auth()->user()?->role === 'worker');
+    }
+
+    protected function getFormActions(): array
+    {
+        if (auth()->user()?->role === 'worker') {
+            return [
+                $this->getCancelFormAction()->label('Powrót'),
+            ];
+        }
+
+        return parent::getFormActions();
+    }
+
+    protected function beforeSave(): void
+    {
+        if (auth()->user()?->role === 'worker') {
+            Notification::make()
+                ->title('Brak uprawnień')
+                ->body('Nie masz uprawnień do edycji tego zadania.')
+                ->danger()
+                ->send();
+
+            $this->halt();
+        }
     }
 }

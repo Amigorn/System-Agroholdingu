@@ -7,10 +7,20 @@ use Filament\Widgets\ChartWidget;
 
 class TaskStatusChart extends ChartWidget
 {
-    // USUŃ słowo "static" (zmień z "protected static" na "protected")
     protected ?string $heading = 'Status zadań w gospodarstwie';
-    
+
     protected static ?int $sort = 2;
+
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return in_array($user->role ?? null, ['admin', 'manager',], true);
+    }
 
     protected function getData(): array
     {
@@ -31,6 +41,6 @@ class TaskStatusChart extends ChartWidget
 
     protected function getType(): string
     {
-        return 'pie'; // Zgodnie z tym, co wybrałeś w terminalu
+        return 'pie';
     }
 }

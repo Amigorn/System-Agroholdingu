@@ -13,6 +13,17 @@ class RevenueChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
+    public static function canView(): bool
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return in_array($user->role ?? null, ['admin', 'manager','warehouseman'], true);
+    }
+
     protected function getData(): array
     {
         $revenues = Invoice::select(
