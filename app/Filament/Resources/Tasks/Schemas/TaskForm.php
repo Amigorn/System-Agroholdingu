@@ -7,7 +7,6 @@ use Carbon\Carbon;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -229,25 +228,78 @@ class TaskForm
                     'completed' => 'Zakończone',
                 ])
                 ->live()
+                ->afterStateUpdated(fn (Get $get, Set $set) => static::syncCropSelection($get, $set))
                 ->required(),
 
             DateTimePicker::make('planned_at')
                 ->label('Planowane rozpoczęcie')
                 ->seconds(false)
+                ->live()
                 ->required(),
 
             DateTimePicker::make('planned_end_at')
                 ->seconds(false)
                 ->label('Planowane zakończenie')
-                ->required(),
+                ->live()
+                ->required()
+                ->rules([
+                    function (Get $get): \Closure {
+                        return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                            if (blank($value) || blank($get('planned_at'))) {
+                                return;
+                            }
+
+                            try {
+                                $plannedStart = Carbon::parse($get('planned_at'));
+                                $plannedEnd = Carbon::parse($value);
+
+                                if ($plannedEnd->lt($plannedStart)) {
+                                    $fail('Planowane zakończenie nie może być wcześniejsze niż planowane rozpoczęcie.');
+                                }
+                            } catch (\Throwable) {
+                                // Pozostaw standardową walidację formatu daty
+                            }
+                        };
+                    },
+                ]),
 
             DateTimePicker::make('started_at')
                 ->seconds(false)
-                ->label('Data rozpoczęcia'),
+                ->label('Data rozpoczęcia')
+                ->live()
+                ->required(fn (Get $get): bool => $get('status') === 'completed')
+                ->validationMessages([
+                    'required' => 'Data rozpoczęcia jest wymagana dla zadania ze statusem „Zakończone”.',
+                ]),
 
             DateTimePicker::make('completed_at')
                 ->seconds(false)
-                ->label('Data zakończenia'),
+                ->label('Data zakończenia')
+                ->live()
+                ->required(fn (Get $get): bool => $get('status') === 'completed')
+                ->rules([
+                    function (Get $get): \Closure {
+                        return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                            if (blank($value) || blank($get('started_at'))) {
+                                return;
+                            }
+
+                            try {
+                                $start = Carbon::parse($get('started_at'));
+                                $end = Carbon::parse($value);
+
+                                if ($end->lt($start)) {
+                                    $fail('Data zakończenia nie może być wcześniejsza niż data rozpoczęcia.');
+                                }
+                            } catch (\Throwable) {
+                                // Pozostaw standardową walidację formatu daty
+                            }
+                        };
+                    },
+                ])
+                ->validationMessages([
+                    'required' => 'Data zakończenia jest wymagana dla zadania ze statusem „Zakończone”.',
+                ]),
 
             Textarea::make('description')
                 ->label('Opis zadania')

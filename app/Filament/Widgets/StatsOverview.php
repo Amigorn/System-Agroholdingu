@@ -18,7 +18,7 @@ class StatsOverview extends BaseWidget
             return false;
         }
 
-        return in_array($user->role ?? null, ['admin', 'manager','warehouseman'], true);
+        return in_array($user->role ?? null, ['manager','warehouseman'], true);
     }
 
     protected function getColumns(): int | array

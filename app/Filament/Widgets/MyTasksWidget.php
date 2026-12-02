@@ -35,7 +35,7 @@ class MyTasksWidget extends BaseWidget
             return false;
         }
 
-        return in_array($user->role ?? null, ['worker', 'manager', 'admin'], true);
+        return in_array($user->role ?? null, ['worker', 'manager'], true);
     }
 
     protected static function isSowingTask(Task $task): bool

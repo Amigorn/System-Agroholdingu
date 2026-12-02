@@ -21,7 +21,7 @@ class RevenueChart extends ChartWidget
             return false;
         }
 
-        return in_array($user->role ?? null, ['admin', 'manager','warehouseman'], true);
+        return in_array($user->role ?? null, ['manager','warehouseman'], true);
     }
 
     protected function getData(): array

@@ -140,6 +140,15 @@ class MachinesTable
                 $query->whereIn('status', ['in_progress', 'planned']);
             })
             ->get()
+            ->sortBy(function ($assignment): int|float {
+                $plannedAt = $assignment instanceof TaskMachine ? $assignment->task?->planned_at : null;
+
+                if (! $plannedAt) {
+                    return PHP_FLOAT_MAX;
+                }
+
+                return \Illuminate\Support\Carbon::parse($plannedAt)->timestamp;
+            })
             ->map(function ($assignment): array {
                 if (! $assignment instanceof TaskMachine) {
                     return [];
@@ -154,6 +163,8 @@ class MachinesTable
                     'task_type' => $task?->type ?? 'Zadanie',
                     'field_name' => $task?->field?->name ?? 'Brak pola',
                     'status' => $task?->status ?? '',
+                    'planned_at' => $task?->planned_at,
+                    'planned_end_at' => $task?->planned_end_at,
                     'operator_name' => $operatorName,
                     'task_url' => $task ? TaskResource::getUrl('edit', ['record' => $task]) : null,
                 ];

@@ -19,7 +19,7 @@ class TaskStatusChart extends ChartWidget
             return false;
         }
 
-        return in_array($user->role ?? null, ['admin', 'manager',], true);
+        return in_array($user->role ?? null, ['manager',], true);
     }
 
     protected function getData(): array

@@ -48,6 +48,12 @@ class TasksTable
 
     protected static function shouldBlockTaskDeletion($record): bool
     {
+        $role = auth()->user()?->role ?? null;
+
+        if ($role === 'admin') {
+            return false;
+        }
+
         if ($record->status === 'completed') {
             Notification::make()
                 ->danger()
@@ -408,7 +414,6 @@ class TasksTable
                     ->action(function ($record, Action $action): void {
                         if (static::shouldBlockTaskDeletion($record)) {
                             $action->halt();
-
                             return;
                         }
 

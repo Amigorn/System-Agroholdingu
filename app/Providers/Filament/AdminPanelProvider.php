@@ -3,7 +3,8 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Widgets\FullInvoicesChart;
-use App\Filament\Widgets\MyAssignedMachinesWidget;
+use App\Filament\Widgets\AdminAccountWidget;
+use App\Filament\Widgets\AdminFilamentInfoWidget;
 use App\Filament\Widgets\MyTasksWidget;
 use App\Filament\Widgets\RevenueChart;
 use App\Filament\Widgets\StatsOverview;
@@ -15,6 +16,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Widgets;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -50,6 +52,8 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->widgets([
+                AdminAccountWidget::class,
+                AdminFilamentInfoWidget::class,
                 MyTasksWidget::class,
                 TaskStatusChart::class,
                 StatsOverview::class,
